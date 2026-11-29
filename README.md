@@ -1,17 +1,90 @@
-# traffic-analytics-toolkit (working name)
+# Headgate
 
-The open-source core of SISL's traffic-analytics and bot-detection toolkit for internet-facing services at financial-services and healthcare organizations. The project will receive its permanent name before its first release.
+Headgate is an open-source command-line tool for traffic analytics and bot detection on the internet-facing services of financial-services and healthcare organizations. It reads the access logs that web servers and load balancers already write. It reports who is sending traffic, to what, how fast, and with what result.
+
+A headgate is the gate at the head of a canal that controls what enters it. This tool looks at the same point for a website or API: the traffic coming in.
 
 ## Status
 
-No code has been published yet. This repository was created in November 2026. The first release will be tagged v0.1.0 and recorded in CHANGELOG.md.
+Pre-release. The first command, `summarize`, is in place. Version 0.1.0 has not been tagged yet; it is planned to add:
+
+- `flag`: list clients whose request rate goes above a threshold, and clients that identify themselves as crawlers;
+- release builds for Linux, macOS and Windows with checksums, a software bill of materials (CycloneDX) and signed build provenance.
+
+Releases are recorded in [CHANGELOG.md](CHANGELOG.md).
+
+## What it reads
+
+Access logs in the Common Log Format or the Combined Log Format: Apache httpd's `common` and `combined` formats, and NGINX's default `combined` format. Extra fields after the user agent, as in many custom NGINX formats, are ignored. Files ending in `.gz` are decompressed. Lines that cannot be read are counted and listed by line number, not silently dropped.
+
+## Install
+
+Headgate is a single program with no dependencies outside the Go standard library. With Go 1.24 or later:
+
+```sh
+go install github.com/sovereigninfralab/headgate/cmd/headgate@latest
+```
+
+Or build from a clone:
+
+```sh
+go build ./cmd/headgate
+```
+
+## Use
+
+```sh
+headgate summarize /var/log/nginx/access.log
+headgate summarize -format json access.log access.log.1 access.log.2.gz > summary.json
+zcat access.log.*.gz | headgate summarize -anonymize -top 20
+```
+
+| Flag | Meaning |
+|---|---|
+| `-format text` or `-format json` | Plain-text report (default) or JSON. |
+| `-top N` | Entries in each top list (default 10). |
+| `-anonymize` | Shorten client addresses to their network: IPv4 /24, IPv6 /48. Host names become `(redacted)`. |
+
+The report gives the number of requests and unreadable lines, the time range, the busiest minute and the average rate, data sent, request lines that are not valid HTTP (often scanners, or TLS sent to a plain-HTTP port), status classes, and the top status codes, methods, clients, paths and user agents.
+
+The JSON output is versioned by its `schema` field (`headgate.summary/v1`). Within a schema version, fields may be added but are not removed or changed in meaning. See [testdata/combined-sample.summary.json](testdata/combined-sample.summary.json) for a full example.
+
+## Privacy
+
+Access logs from banks, credit unions and health systems can contain personal data, so Headgate is built to keep it contained:
+
+- It runs only on your machine and makes no network connections.
+- Query strings are removed from paths before counting, because they often carry tokens, account numbers or search terms.
+- Logged user names (the `%u` / `$remote_user` field) are never reported.
+- `-anonymize` shortens client addresses, so a summary can be shared, for example with a vendor or an examiner, without identifying individual visitors.
+
+User-agent strings and paths are reported as logged; review a report before sharing it outside your organization.
+
+## Test data
+
+All tests use [testdata/combined-sample.log](testdata/combined-sample.log), a synthetic two-hour log of 1,270 lines. It contains ordinary visitors, a crawler that names itself, a burst of 240 login attempts from one address in one minute, a scanner, non-HTTP request lines and two damaged lines. Every address in it is from the ranges reserved for documentation (RFC 5737 and RFC 3849) and every host name is under `example.com`. No real visitor, institution or employer data is used anywhere in this repository. The file is produced by a fixed-seed generator, and a test checks that it matches:
+
+```sh
+go run ./tools/genlog > testdata/combined-sample.log
+```
+
+## Development
+
+```sh
+gofmt -l .                 # must print nothing
+go vet ./...
+go test -race ./...
+go test ./cmd/headgate -update   # rewrite expected outputs after an intended change
+```
+
+Continuous integration runs these on the two supported Go releases, fuzzes the log parser for 30 seconds, and runs `govulncheck`. Actions are pinned to full commit hashes and run with read-only permissions. Dependabot proposes updates after a seven-day waiting period.
 
 ## Contributing
 
-Issues and pull requests are welcome once code is published. See the organization's contributing guide and security policy.
+Issues and pull requests are welcome. See the organization's [contributing guide](https://github.com/sovereigninfralab/.github/blob/main/CONTRIBUTING.md); commits need a Developer Certificate of Origin sign-off (`git commit -s`). Do not include real log data in issues, tests or examples. Report security problems privately as described in the [security policy](https://github.com/sovereigninfralab/.github/blob/main/SECURITY.md).
 
 ## License
 
-Apache License 2.0. See LICENSE.
+Apache License 2.0. See [LICENSE](LICENSE).
 
 Maintained by Sovereign Infrastructure Software Lab, LLC, Ashburn, Virginia.

@@ -1,0 +1,52 @@
+Headgate traffic summary
+
+Inputs:                   ../../testdata/combined-sample.log
+Lines read:               1,270
+Requests:                 1,268
+Unparsed lines:           2 (not in the counts below)
+                            ../../testdata/combined-sample.log line 501: unterminated [timestamp]
+                            ../../testdata/combined-sample.log line 1001: missing ident field
+First request:            2026-11-20 13:00:00 UTC
+Last request:             2026-11-20 14:59:56 UTC
+Peak minute:              2026-11-20 13:47 UTC, 256 requests (average 10.57 per minute)
+Data sent:                14.9 MB
+Malformed request lines:  2
+Client addresses:         anonymized (IPv4 /24, IPv6 /48)
+
+Status classes
+  2xx  699  55.1%
+  3xx  145  11.4%
+  4xx  364  28.7%
+  5xx  60   4.7%
+
+Top status codes
+  634  50.0%  200
+  301  23.7%  401
+  85   6.7%   304
+  65   5.1%   201
+  61   4.8%   404
+
+Top methods
+  901  71.1%  GET
+  365  28.8%  POST
+
+Top clients
+  379  29.9%  198.51.100.0/24
+  367  28.9%  192.0.2.0/24
+  343  27.1%  203.0.113.0/24
+  36   2.8%   2001:db8:11::/48
+  35   2.8%   2001:db8:15::/48
+
+Top paths (query strings removed)
+  408  32.2%  /login
+  136  10.7%  /account/summary
+  119  9.4%   /api/v1/balance
+  94   7.4%   /static/app.js
+  90   7.1%   /
+
+Top user agents
+  260  20.5%  Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15
+  240  18.9%  python-requests/2.32.3
+  216  17.0%  Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+  213  16.8%  Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1
+  211  16.6%  Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0
