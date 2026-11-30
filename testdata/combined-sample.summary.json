@@ -1,0 +1,242 @@
+{
+  "schema": "headgate.summary/v1",
+  "inputs": [
+    "../../testdata/combined-sample.log"
+  ],
+  "lines": 1270,
+  "requests": 1268,
+  "unparsed_lines": 2,
+  "unparsed_examples": [
+    {
+      "input": "../../testdata/combined-sample.log",
+      "line": 501,
+      "error": "unterminated [timestamp]"
+    },
+    {
+      "input": "../../testdata/combined-sample.log",
+      "line": 1001,
+      "error": "missing ident field"
+    }
+  ],
+  "first_request": "2026-11-20T13:00:00Z",
+  "last_request": "2026-11-20T14:59:56Z",
+  "bytes_sent": 14910627,
+  "malformed_requests": 2,
+  "anonymized": false,
+  "peak_minute": {
+    "start": "2026-11-20T13:47:00Z",
+    "requests": 256
+  },
+  "average_requests_per_minute": 10.57,
+  "status_classes": {
+    "2xx": 699,
+    "3xx": 145,
+    "4xx": 364,
+    "5xx": 60
+  },
+  "top_status": [
+    {
+      "value": "200",
+      "requests": 634,
+      "share": 0.5
+    },
+    {
+      "value": "401",
+      "requests": 301,
+      "share": 0.2374
+    },
+    {
+      "value": "304",
+      "requests": 85,
+      "share": 0.067
+    },
+    {
+      "value": "201",
+      "requests": 65,
+      "share": 0.0513
+    },
+    {
+      "value": "404",
+      "requests": 61,
+      "share": 0.0481
+    },
+    {
+      "value": "302",
+      "requests": 60,
+      "share": 0.0473
+    },
+    {
+      "value": "503",
+      "requests": 60,
+      "share": 0.0473
+    },
+    {
+      "value": "400",
+      "requests": 1,
+      "share": 0.0008
+    },
+    {
+      "value": "408",
+      "requests": 1,
+      "share": 0.0008
+    }
+  ],
+  "top_methods": [
+    {
+      "value": "GET",
+      "requests": 901,
+      "share": 0.7106
+    },
+    {
+      "value": "POST",
+      "requests": 365,
+      "share": 0.2879
+    }
+  ],
+  "top_clients": [
+    {
+      "value": "192.0.2.66",
+      "requests": 240,
+      "share": 0.1893
+    },
+    {
+      "value": "192.0.2.50",
+      "requests": 120,
+      "share": 0.0946
+    },
+    {
+      "value": "198.51.100.55",
+      "requests": 42,
+      "share": 0.0331
+    },
+    {
+      "value": "198.51.100.83",
+      "requests": 42,
+      "share": 0.0331
+    },
+    {
+      "value": "198.51.100.62",
+      "requests": 37,
+      "share": 0.0292
+    },
+    {
+      "value": "2001:db8:11::101",
+      "requests": 36,
+      "share": 0.0284
+    },
+    {
+      "value": "203.0.113.74",
+      "requests": 36,
+      "share": 0.0284
+    },
+    {
+      "value": "2001:db8:15::105",
+      "requests": 35,
+      "share": 0.0276
+    },
+    {
+      "value": "203.0.113.11",
+      "requests": 35,
+      "share": 0.0276
+    },
+    {
+      "value": "203.0.113.38",
+      "requests": 34,
+      "share": 0.0268
+    }
+  ],
+  "top_paths": [
+    {
+      "value": "/login",
+      "requests": 408,
+      "share": 0.3218
+    },
+    {
+      "value": "/account/summary",
+      "requests": 136,
+      "share": 0.1073
+    },
+    {
+      "value": "/api/v1/balance",
+      "requests": 119,
+      "share": 0.0938
+    },
+    {
+      "value": "/static/app.js",
+      "requests": 94,
+      "share": 0.0741
+    },
+    {
+      "value": "/",
+      "requests": 90,
+      "share": 0.071
+    },
+    {
+      "value": "/favicon.ico",
+      "requests": 85,
+      "share": 0.067
+    },
+    {
+      "value": "/static/app.css",
+      "requests": 72,
+      "share": 0.0568
+    },
+    {
+      "value": "/portal/appointments",
+      "requests": 70,
+      "share": 0.0552
+    },
+    {
+      "value": "/account/statements",
+      "requests": 66,
+      "share": 0.0521
+    },
+    {
+      "value": "/api/v1/transfers",
+      "requests": 65,
+      "share": 0.0513
+    }
+  ],
+  "top_user_agents": [
+    {
+      "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+      "requests": 260,
+      "share": 0.205
+    },
+    {
+      "value": "python-requests/2.32.3",
+      "requests": 240,
+      "share": 0.1893
+    },
+    {
+      "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "requests": 216,
+      "share": 0.1703
+    },
+    {
+      "value": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+      "requests": 213,
+      "share": 0.168
+    },
+    {
+      "value": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+      "requests": 211,
+      "share": 0.1664
+    },
+    {
+      "value": "ExampleBot/2.1 (+https://bot.example.com/about)",
+      "requests": 120,
+      "share": 0.0946
+    },
+    {
+      "value": "Mozilla/5.0 zgrab/0.x",
+      "requests": 6,
+      "share": 0.0047
+    },
+    {
+      "value": "(none)",
+      "requests": 2,
+      "share": 0.0016
+    }
+  ]
+}

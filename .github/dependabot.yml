@@ -1,0 +1,21 @@
+# Keeps the pinned GitHub Actions and any Go module dependencies up to date.
+# Each update waits seven days after release, so a compromised release has
+# time to be found and pulled first.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
