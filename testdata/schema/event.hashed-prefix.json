@@ -1,0 +1,14 @@
+{
+  "time": "2026-12-01T08:14:03Z",
+  "client_key": "h1:86cfaec8635532e2d75eaf8c50d6f4f7",
+  "client_prefix_key": "h1:0f3a9c41d27b5e6880c1b2a3d4e5f607",
+  "method": "POST",
+  "path": "/login",
+  "protocol": "HTTP/1.1",
+  "status": 401,
+  "bytes_sent": 1024,
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "referrer": "https://bank.example.com/login",
+  "source_format": "combined",
+  "source_line": 2
+}

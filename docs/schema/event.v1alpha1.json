@@ -6,6 +6,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["time", "client_key", "status", "bytes_sent", "source_format", "source_line"],
+  "not": { "required": ["client_prefix", "client_prefix_key"] },
   "properties": {
     "time": {
       "description": "When the request was received, in UTC.",
@@ -27,6 +28,11 @@
       "description": "The client's network in CIDR notation, such as 192.0.2.0/24.",
       "type": "string",
       "pattern": "^[0-9A-Fa-f.:]+/[0-9]{1,3}$"
+    },
+    "client_prefix_key": {
+      "description": "A token for the client's network, when anonymization replaces the prefix with a token. Not set together with client_prefix.",
+      "type": "string",
+      "minLength": 1
     },
     "method": { "type": "string" },
     "host": { "type": "string" },
