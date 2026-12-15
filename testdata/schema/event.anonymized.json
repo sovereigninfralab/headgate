@@ -1,0 +1,15 @@
+{
+  "time": "2026-11-20T14:02:09Z",
+  "client_key": "h1:7d1c2b6f0e9a4c3b8f5e2d1a0c9b8a7f",
+  "client_prefix": "2001:db8:11::/48",
+  "method": "GET",
+  "path": "/portal/appointments",
+  "protocol": "HTTP/2.0",
+  "status": 200,
+  "bytes_sent": 6600,
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+  "network_operator": 64500,
+  "country": "US",
+  "source_format": "combined",
+  "source_line": 1
+}

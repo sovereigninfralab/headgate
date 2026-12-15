@@ -10,12 +10,12 @@ A headgate is the gate at the head of a canal that controls what enters it. This
 
 Pre-release. The first command, `summarize`, is in place. Version 0.1.0 has not been tagged yet; it is planned to add:
 
-- a versioned findings format, and rules kept as data files in [`rules/core/`](rules/core/) that one engine evaluates over time windows;
+- rules kept as data files in [`rules/core/`](rules/core/) that one engine evaluates over time windows;
 - `flag`: report the clients, networks and paths that match a rule, with the evidence for each finding.
 
 The release process is in place: each version tag builds archives for Linux, macOS and Windows with checksums, a CycloneDX software bill of materials, build-provenance attestations and a Sigstore signature, as a draft release that a maintainer publishes.
 
-Reference documentation will go in [`docs/`](docs/).
+The event and findings formats that rules and outputs use are defined: see [Events and findings](docs/findings-schema.md). Other reference documentation will go in [`docs/`](docs/).
 
 Releases are recorded in [CHANGELOG.md](CHANGELOG.md).
 

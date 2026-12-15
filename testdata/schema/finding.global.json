@@ -1,0 +1,32 @@
+{
+  "schema_version": "headgate.findings/v1alpha1",
+  "id": "23a8023d424d0a1b667dcff9698208e8",
+  "rule_id": "HG-CORE-006",
+  "rule_version": 2,
+  "severity": "medium",
+  "title": "Share of 5xx responses above the usual level",
+  "window_start": "2026-11-20T13:47:00Z",
+  "window_end": "2026-11-20T13:52:00Z",
+  "subject": {
+    "type": "global",
+    "value": ""
+  },
+  "evidence": {
+    "status.5xx_share": {
+      "observed": 0.31,
+      "threshold": 0.05
+    }
+  },
+  "samples": [
+    {
+      "source": "access.log.1",
+      "line": 20
+    },
+    {
+      "source": "access.log",
+      "line": 3
+    }
+  ],
+  "suggested_actions": [],
+  "headgate_version": "v0.1.0"
+}

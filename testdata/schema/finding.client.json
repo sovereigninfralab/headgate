@@ -1,0 +1,40 @@
+{
+  "schema_version": "headgate.findings/v1alpha1",
+  "id": "ae8b3c7e10aad3080cf6a07644f3c1cf",
+  "rule_id": "HG-CORE-001",
+  "rule_version": 1,
+  "severity": "high",
+  "title": "Request rate far above this client's usual rate",
+  "window_start": "2026-11-20T13:47:00Z",
+  "window_end": "2026-11-20T13:48:00Z",
+  "subject": {
+    "type": "client",
+    "value": "192.0.2.66"
+  },
+  "evidence": {
+    "requests": {
+      "observed": 240,
+      "threshold": 60
+    },
+    "requests.ratio_to_baseline": {
+      "observed": 48,
+      "threshold": 5
+    }
+  },
+  "samples": [
+    {
+      "line": 612
+    },
+    {
+      "line": 613
+    },
+    {
+      "line": 851
+    }
+  ],
+  "suggested_actions": [
+    "Check whether 192.0.2.66 belongs to a known partner or monitoring service.",
+    "If not, consider a rate limit on POST /login for this client."
+  ],
+  "headgate_version": "v0.1.0"
+}
