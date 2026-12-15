@@ -32,6 +32,15 @@ func WriteText(w io.Writer, r Report) error {
 	p("Requests:\t%s\n", count(r.Requests))
 	if r.UnparsedLines > 0 {
 		p("Unparsed lines:\t%s (not in the counts below)\n", count(r.UnparsedLines))
+		reasons := make([]string, 0, len(r.UnparsedReasons))
+		for k := range r.UnparsedReasons {
+			reasons = append(reasons, k)
+		}
+		sort.Strings(reasons)
+		for i, k := range reasons {
+			reasons[i] = k + " " + count(r.UnparsedReasons[k])
+		}
+		p("  by reason:\t%s\n", strings.Join(reasons, ", "))
 		for _, ex := range r.UnparsedExamples {
 			p("\t  %s line %d: %s\n", ex.Input, ex.Line, ex.Error)
 		}

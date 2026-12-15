@@ -10,14 +10,20 @@
     {
       "input": "../../testdata/combined-sample.log",
       "line": 501,
-      "error": "unterminated [timestamp]"
+      "error": "unterminated [timestamp]",
+      "reason": "bad_timestamp"
     },
     {
       "input": "../../testdata/combined-sample.log",
       "line": 1001,
-      "error": "missing ident field"
+      "error": "missing ident field",
+      "reason": "missing_fields"
     }
   ],
+  "unparsed_by_reason": {
+    "bad_timestamp": 1,
+    "missing_fields": 1
+  },
   "first_request": "2026-11-20T13:00:00Z",
   "last_request": "2026-11-20T14:59:56Z",
   "bytes_sent": 14910627,

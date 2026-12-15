@@ -9,30 +9,24 @@
 //	headgate summarize [-format text|json] [-top N] [-anonymize] [file ...]
 //	headgate version
 //
-// Files ending in .gz are decompressed. With no file, or with "-", headgate
+// Gzip-compressed input is detected and decompressed. With no file, or with "-", headgate
 // reads standard input.
 package main
 
 import (
-	"bufio"
-	"compress/gzip"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"runtime/debug"
-	"strings"
 
+	"github.com/sovereigninfralab/headgate/internal/accesslog"
 	"github.com/sovereigninfralab/headgate/internal/summary"
 )
 
 // version is set at release build time with -ldflags "-X main.version=v0.1.0".
 var version = "dev"
-
-// maxLine is the longest log line accepted. Longer lines are counted as
-// unparsed rather than stopping the run.
-const maxLine = 1 << 20
 
 const usage = `Headgate reads web server access logs and reports on the traffic in them.
 
@@ -73,11 +67,12 @@ func runSummarize(args []string, stdin io.Reader, stdout, stderr io.Writer) int 
 	format := fs.String("format", "text", "output format: text or json")
 	top := fs.Int("top", 10, "number of entries in each top list")
 	anon := fs.Bool("anonymize", false, "shorten client addresses to their IPv4 /24 or IPv6 /48 network")
+	maxLine := fs.Int("max-line", accesslog.DefaultMaxLineLength, "longest line, in `bytes` without the line ending, that is parsed; longer lines are counted as too_long")
 	fs.Usage = func() {
 		fmt.Fprint(stderr, `Usage: headgate summarize [flags] [file ...]
 
 Summarize access logs in the Common or Combined Log Format (Apache httpd,
-NGINX). Files ending in .gz are decompressed. With no file, or "-", read
+NGINX). Gzip-compressed input is detected and decompressed. With no file, or "-", read
 standard input. Query strings are removed from paths, and logged user names
 are never reported.
 
@@ -99,6 +94,10 @@ Flags:
 		fmt.Fprintln(stderr, "headgate summarize: -top must be at least 1")
 		return 2
 	}
+	if *maxLine < 1 {
+		fmt.Fprintln(stderr, "headgate summarize: -max-line must be at least 1")
+		return 2
+	}
 
 	s := summary.New(summary.Options{Top: *top, Anonymize: *anon})
 	files := fs.Args()
@@ -106,7 +105,7 @@ Flags:
 		files = []string{"-"}
 	}
 	for _, name := range files {
-		if err := readInput(s, name, stdin); err != nil {
+		if err := readInput(s, name, stdin, *maxLine); err != nil {
 			fmt.Fprintf(stderr, "headgate summarize: %v\n", err)
 			return 1
 		}
@@ -126,10 +125,12 @@ Flags:
 	return 0
 }
 
-// readInput feeds every line of one input to s.
-func readInput(s *summary.Summarizer, name string, stdin io.Reader) error {
+// readInput feeds every line of one input to s. A line that cannot be parsed
+// is counted with its reason; a read error, such as corrupt gzip data, stops
+// the run.
+func readInput(s *summary.Summarizer, name string, stdin io.Reader, maxLine int) error {
 	label := name
-	var r io.Reader = stdin
+	var in io.Reader = stdin
 	if name == "-" {
 		label = "(stdin)"
 	} else {
@@ -138,52 +139,27 @@ func readInput(s *summary.Summarizer, name string, stdin io.Reader) error {
 			return err
 		}
 		defer f.Close()
-		r = f
-		if strings.HasSuffix(name, ".gz") {
-			gz, err := gzip.NewReader(f)
-			if err != nil {
-				return fmt.Errorf("%s: %w", name, err)
-			}
-			defer gz.Close()
-			r = gz
-		}
+		in = f
 	}
+	r, err := accesslog.NewReader(in, maxLine)
+	if err != nil {
+		return fmt.Errorf("%s: %w", label, err)
+	}
+	defer r.Close()
 	s.AddInput(label)
 
-	br := bufio.NewReaderSize(r, 64*1024)
-	for lineNo := 1; ; lineNo++ {
-		line, tooLong, err := readLine(br)
-		if err == io.EOF {
-			return nil
-		}
-		if err != nil {
-			return fmt.Errorf("%s: %w", name, err)
-		}
-		if tooLong {
-			s.AddUnparsed(label, lineNo, "line longer than 1 MiB")
-			continue
-		}
-		s.AddLine(label, lineNo, line)
-	}
-}
-
-// readLine reads one line without its newline. A line longer than maxLine is
-// consumed and reported with tooLong set. Like bufio.Reader.ReadLine, it
-// returns either a line or an error, and io.EOF only once the input is done.
-func readLine(br *bufio.Reader) (line string, tooLong bool, err error) {
-	var b strings.Builder
 	for {
-		chunk, isPrefix, err := br.ReadLine()
-		if b.Len()+len(chunk) > maxLine {
-			tooLong = true
-		} else {
-			b.Write(chunk)
-		}
-		if err != nil || !isPrefix {
-			if tooLong {
-				return "", true, err
-			}
-			return b.String(), false, err
+		e, err := r.Next()
+		var pe *accesslog.ParseError
+		switch {
+		case err == nil:
+			s.AddEntry(e)
+		case errors.As(err, &pe):
+			s.AddUnparsed(label, int(pe.Line), string(pe.Reason), pe.Detail)
+		case err == io.EOF:
+			return nil
+		default:
+			return fmt.Errorf("%s: line %d: %w", label, r.Line()+1, err)
 		}
 	}
 }
