@@ -72,6 +72,16 @@ jobs:
         run: |
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           go run ./tools/release -version "$VERSION" -out dist
+      - name: Check the build is reproducible
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          go clean -cache
+          go run ./tools/release -version "$VERSION" -out "$RUNNER_TEMP/rebuild" > /dev/null
+          diff dist/binaries.sha256 "$RUNNER_TEMP/rebuild/binaries.sha256"
+          for f in dist/*.tar.gz dist/*.zip; do cmp "$f" "$RUNNER_TEMP/rebuild/$(basename "$f")"; done
+          echo "A second build from an empty build cache gave byte-identical binaries and archives."
       - name: Generate a CycloneDX SBOM for each platform
         env:
           VERSION: ${{ steps.version.outputs.version }}
