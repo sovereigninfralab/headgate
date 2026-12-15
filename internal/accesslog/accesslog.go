@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package accesslog parses web server access log lines in the NCSA Common Log
 // Format and the Combined Log Format, as written by Apache httpd ("common" and
 // "combined" LogFormat) and NGINX (the default "combined" log_format).

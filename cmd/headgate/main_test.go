@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 package main
 
 import (
@@ -147,7 +149,7 @@ func TestErrors(t *testing.T) {
 		{[]string{"nope"}, 2, `unknown command "nope"`},
 		{[]string{"summarize", "-format", "xml"}, 2, "-format must be text or json"},
 		{[]string{"summarize", "-top", "0"}, 2, "-top must be at least 1"},
-		{[]string{"summarize", "/does/not/exist.log"}, 1, "no such file"},
+		{[]string{"summarize", "/does/not/exist.log"}, 1, "/does/not/exist.log"}, // the OS error text differs on Windows
 		{[]string{"summarize", "-bogus"}, 2, "flag provided but not defined"},
 	}
 	for _, tc := range tests {

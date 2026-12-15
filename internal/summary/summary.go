@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package summary aggregates parsed access log lines into a traffic summary:
 // volumes, status codes, methods, and the top clients, paths and user agents.
 package summary

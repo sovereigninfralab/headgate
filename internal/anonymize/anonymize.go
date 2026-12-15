@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package anonymize shortens client addresses before they appear in a report,
 // so a summary can be shared without identifying individual visitors.
 package anonymize

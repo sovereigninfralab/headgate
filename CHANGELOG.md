@@ -14,4 +14,5 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ### Changed
 
+- Build and CI setup (December 14, 2026): Go 1.27.5 pinned by the `go` line in `go.mod`; CI now builds and tests on Linux, macOS and Windows and checks that there are no module dependencies, that every Go file has an SPDX license line, and that every action is pinned to a commit hash; `.gitattributes` keeps LF line endings so expected-output tests pass on Windows; `rules/core/` and `docs/` directories added.
 - Repository renamed from `traffic-analytics-toolkit` to `headgate` (November 28, 2026).

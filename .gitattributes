@@ -1,0 +1,4 @@
+# Check out text files with LF line endings on every system, so expected-output
+# files and the generated sample log compare byte for byte on Windows too.
+* text=auto eol=lf
+*.gz binary

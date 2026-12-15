@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package testlog generates the synthetic access log used by Headgate's tests
 // and examples (testdata/combined-sample.log).
 //

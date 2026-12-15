@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Command headgate reads web server access logs and reports on the traffic
 // in them. It runs entirely on the local machine and makes no network
 // connections.
