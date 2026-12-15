@@ -7,6 +7,7 @@
 // Usage:
 //
 //	headgate summarize [-format text|json] [-top N] [-anonymize] [file ...]
+//	headgate synth -out DIR [-profile bank|health|FILE] [-mix FILE|none] [-seed N] [-start TIME] [-duration D] [-bytes SIZE]
 //	headgate version
 //
 // Gzip-compressed input is detected and decompressed. With no file, or with "-", headgate
@@ -32,9 +33,10 @@ const usage = `Headgate reads web server access logs and reports on the traffic 
 
 Usage:
   headgate summarize [flags] [file ...]   summarize requests, status codes, clients, paths, user agents
+  headgate synth -out DIR [flags]         write a synthetic, labeled access log for tests and demos
   headgate version                        print the version
 
-Run "headgate summarize -h" for the summarize flags.
+Run "headgate summarize -h" or "headgate synth -h" for their flags.
 `
 
 func main() {
@@ -49,6 +51,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "summarize":
 		return runSummarize(args[1:], stdin, stdout, stderr)
+	case "synth":
+		return runSynth(args[1:], stdout, stderr)
 	case "version", "-version", "--version":
 		fmt.Fprintln(stdout, "headgate", buildVersion())
 		return 0

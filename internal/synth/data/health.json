@@ -1,0 +1,45 @@
+{
+  "name": "health",
+  "description": "A health system: public pages, a patient portal behind login, scheduling, and a FHIR API used by a mobile app.",
+  "base_url": "https://health.example.com",
+  "pages": [
+    {"path": "/", "weight": 25, "bytes": 16384},
+    {"path": "/providers", "weight": 8, "bytes": 14336},
+    {"path": "/providers/{id}", "weight": 10, "bytes": 8192},
+    {"path": "/locations", "weight": 5, "bytes": 10240},
+    {"path": "/schedule", "weight": 15, "bytes": 12288, "login": true},
+    {"path": "/portal", "weight": 25, "bytes": 19456, "login": true},
+    {"path": "/portal/messages", "weight": 10, "bytes": 11264, "login": true},
+    {"path": "/portal/results", "weight": 8, "bytes": 17408, "login": true}
+  ],
+  "assets": [
+    {"path": "/assets/site.css", "bytes": 39012},
+    {"path": "/assets/site.js", "bytes": 151204},
+    {"path": "/assets/logo.png", "bytes": 12890},
+    {"path": "/favicon.ico", "bytes": 1150}
+  ],
+  "login": {
+    "page": "/portal/login",
+    "submit": "/portal/login",
+    "landing": "/portal"
+  },
+  "api": [
+    {"method": "GET", "path": "/fhir/Patient/{id}", "weight": 25, "bytes": 2210},
+    {"method": "GET", "path": "/fhir/Appointment?patient={id}", "weight": 25, "bytes": 3400},
+    {"method": "GET", "path": "/fhir/Observation?patient={id}", "weight": 20, "bytes": 8800},
+    {"method": "POST", "path": "/fhir/Appointment", "weight": 5, "status": 201, "bytes": 640}
+  ],
+  "id_range": [10000, 99999],
+  "mobile_user_agent": "ExampleHealth/3.2.0 (Android 15; Pixel 8)",
+  "uptime_path": "/status",
+  "crawler_paths": ["/robots.txt", "/", "/providers", "/locations"],
+  "flood_paths": ["/", "/schedule"],
+  "scrape_paths": ["/providers/{id}"],
+  "enumeration_path": "/fhir/Patient/{id}",
+  "sessions_per_minute": 30,
+  "login_sessions_per_minute": 20,
+  "mobile_sessions_per_minute": 15,
+  "login_peaks": [
+    {"days_of_month": [], "start": "07:00", "duration": "1h", "factor": 2}
+  ]
+}

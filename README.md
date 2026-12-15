@@ -25,6 +25,15 @@ Access logs in the Common Log Format or the Combined Log Format: Apache httpd's 
 
 Input is read as a stream, so large logs do not need to fit in memory. Gzip-compressed input is detected by its first bytes, whatever the file name, on standard input too; concatenated gzip files are read in turn. Lines longer than 64 KiB (change with `-max-line`) are skipped. Lines that cannot be parsed are counted by reason (`missing_fields`, `bad_timestamp`, `bad_request_line`, `bad_status`, `bad_bytes`, `bad_referer`, `bad_user_agent`, `too_long`) and the first few are listed by line number, so nothing is dropped silently. Corrupt gzip data stops the run with an error.
 
+## Synthetic logs
+
+`headgate synth` writes a synthetic, labeled access log for tests, evaluation and demos. It comes with bank and health site profiles and seven attack kinds. It also writes a synthetic map of addresses to network operators. Its output contains no real traffic data, and the same seed gives byte-identical output. See [Synthetic logs](docs/synth.md).
+
+```sh
+headgate synth -out ./synth -profile bank -bytes 100MB
+headgate summarize ./synth/access.log
+```
+
 ## Install
 
 Headgate is a single program with no dependencies outside the Go standard library.

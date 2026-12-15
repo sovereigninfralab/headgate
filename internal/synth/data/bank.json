@@ -1,0 +1,49 @@
+{
+  "name": "bank",
+  "description": "A retail bank: public pages, online banking behind login and MFA, a mobile-app API.",
+  "base_url": "https://bank.example.com",
+  "pages": [
+    {"path": "/", "weight": 30, "bytes": 18432},
+    {"path": "/rates", "weight": 8, "bytes": 9216},
+    {"path": "/about", "weight": 3, "bytes": 7168},
+    {"path": "/locations", "weight": 4, "bytes": 11264},
+    {"path": "/locations/{id}", "weight": 4, "bytes": 6144},
+    {"path": "/accounts", "weight": 30, "bytes": 22528, "login": true},
+    {"path": "/accounts/{id}/activity", "weight": 15, "bytes": 30720, "login": true},
+    {"path": "/payments", "weight": 12, "bytes": 15360, "login": true},
+    {"path": "/payments/new", "weight": 5, "bytes": 12288, "login": true}
+  ],
+  "assets": [
+    {"path": "/static/app.css", "bytes": 48213},
+    {"path": "/static/app.js", "bytes": 182733},
+    {"path": "/static/logo.svg", "bytes": 4210},
+    {"path": "/favicon.ico", "bytes": 1150}
+  ],
+  "login": {
+    "page": "/login",
+    "submit": "/login",
+    "mfa_page": "/mfa/verify",
+    "mfa_submit": "/mfa/verify",
+    "landing": "/accounts"
+  },
+  "api": [
+    {"method": "GET", "path": "/api/v1/accounts", "weight": 20, "bytes": 1840},
+    {"method": "GET", "path": "/api/v1/accounts/{id}", "weight": 30, "bytes": 920},
+    {"method": "GET", "path": "/api/v1/accounts/{id}/transactions", "weight": 25, "bytes": 6400},
+    {"method": "POST", "path": "/api/v1/payments", "weight": 5, "status": 201, "bytes": 310},
+    {"method": "GET", "path": "/api/v1/rates", "weight": 5, "bytes": 1200}
+  ],
+  "id_range": [100000, 999999],
+  "mobile_user_agent": "ExampleBank/7.4.1 (iPhone; iOS 18.1; Scale/3.00)",
+  "uptime_path": "/healthz",
+  "crawler_paths": ["/robots.txt", "/", "/rates", "/about", "/locations"],
+  "flood_paths": ["/", "/login"],
+  "scrape_paths": ["/locations/{id}"],
+  "enumeration_path": "/api/v1/accounts/{id}",
+  "sessions_per_minute": 40,
+  "login_sessions_per_minute": 25,
+  "mobile_sessions_per_minute": 20,
+  "login_peaks": [
+    {"days_of_month": [1, 15], "start": "08:00", "duration": "2h", "factor": 3}
+  ]
+}
