@@ -196,3 +196,45 @@ func TestErrors(t *testing.T) {
 		t.Errorf("version: %q, exit %d", out, code)
 	}
 }
+
+func TestRulesCommands(t *testing.T) {
+	out, errOut, code := headgate(t, "", "rules", "lint", "../../rules")
+	if code != 0 || !strings.Contains(out, "rules ok") {
+		t.Fatalf("lint: code %d\n%s%s", code, out, errOut)
+	}
+	out, errOut, code = headgate(t, "", "rules", "test", "../../rules/example/HG-EXAMPLE-001.json")
+	if code != 0 || !strings.Contains(out, "ok   HG-EXAMPLE-001 burst: 1 findings for 192.0.2.66") || !strings.Contains(out, "0 failed") {
+		t.Fatalf("test: code %d\n%s%s", code, out, errOut)
+	}
+	out, _, code = headgate(t, "", "rules", "test", "../../rules/core")
+	if code != 0 || !strings.Contains(out, "no rule files") {
+		t.Errorf("empty dir: code %d, %s", code, out)
+	}
+
+	dir := t.TempDir()
+	bad := filepath.Join(dir, "HG-BAD-001.json")
+	if err := os.WriteFile(bad, []byte(`{"schema": "headgate.rule/v1alpha1", "id": "HG-BAD-001", "severity": "urgent"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, errOut, code = headgate(t, "", "rules", "lint", dir)
+	if code != 1 || !strings.Contains(errOut, bad+`: severity: "urgent" must be info, low, medium or high`) {
+		t.Errorf("bad rule: code %d, %s", code, errOut)
+	}
+
+	failing := filepath.Join(dir, "fail")
+	os.MkdirAll(filepath.Join(failing, "fixtures"), 0o755)
+	data, _ := os.ReadFile("../../rules/example/HG-EXAMPLE-001.json")
+	os.WriteFile(filepath.Join(failing, "HG-EXAMPLE-001.json"), bytes.ReplaceAll(data, []byte(`"value": 300`), []byte(`"value": 30`)), 0o644)
+	for _, f := range []string{"burst.log", "ordinary.log"} {
+		b, _ := os.ReadFile("../../rules/example/fixtures/" + f)
+		os.WriteFile(filepath.Join(failing, "fixtures", f), b, 0o644)
+	}
+	out, _, code = headgate(t, "", "rules", "test", failing)
+	if code != 1 || !strings.Contains(out, "FAIL HG-EXAMPLE-001 ordinary-log: expected no findings") {
+		t.Errorf("failing test: code %d\n%s", code, out)
+	}
+
+	if _, _, code := headgate(t, "", "rules", "check"); code != 2 {
+		t.Errorf("unknown subcommand: code %d", code)
+	}
+}

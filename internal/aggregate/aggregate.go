@@ -268,9 +268,25 @@ func (a *Aggregator) Add(e event.Event) []*Window {
 			w.Metrics[k] = m
 			a.keys[i]++
 		}
-		m.add(e.Time, e.Status, e.Method, e.BytesSent, e.Path, group, static, e.Duration, a.cfg.DistinctExact)
+		m.add(&e, k.Kind, group, static, a.cfg.DistinctExact)
 	}
 
+	if i <= a.watermark {
+		return nil
+	}
+	a.watermark = i
+	return a.closeBefore(i - int64(a.cfg.Lateness))
+}
+
+// Advance moves time forward to t as if an event at t had arrived, without
+// counting anything, and returns the windows that closed. It lets several
+// Aggregators that each see part of a stream close windows together.
+func (a *Aggregator) Advance(t time.Time) []*Window {
+	i := a.index(t)
+	if !a.started {
+		a.started, a.next, a.watermark = true, i, i
+		return nil
+	}
 	if i <= a.watermark {
 		return nil
 	}

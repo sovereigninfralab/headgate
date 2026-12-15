@@ -5,6 +5,8 @@ package aggregate
 import (
 	"math"
 	"time"
+
+	"github.com/sovereigninfralab/headgate/internal/event"
 )
 
 // Methods counted by name; any other method counts as OTHER.
@@ -36,6 +38,9 @@ var DurationBounds = []time.Duration{
 	500 * time.Millisecond, time.Second, 2500 * time.Millisecond, 5 * time.Second, 10 * time.Second,
 }
 
+// MaxSamples is how many source line numbers a Metrics keeps.
+const MaxSamples = 5
+
 // Metrics are the counts for one key in one window.
 type Metrics struct {
 	Requests   int64
@@ -46,6 +51,11 @@ type Metrics struct {
 	Malformed  int64 // requests whose request line could not be parsed
 	Paths      Distinct
 	PathGroups Distinct
+	Clients    Distinct // distinct client keys; not counted for client keys themselves
+
+	// Samples are the source line numbers of the first requests counted.
+	Samples  [MaxSamples]int64
+	NSamples int
 
 	// Time between requests, from the first and last request time and, for
 	// the spread, the gaps between requests in the order they were read.
@@ -60,8 +70,16 @@ type Metrics struct {
 	Durations     [10]int64 // by DurationBounds, then one more bucket
 }
 
-func (m *Metrics) add(t time.Time, status int, method string, bytes int64, path, group string, static bool, d *time.Duration, exact int) {
+func (m *Metrics) add(e *event.Event, kind KeyKind, group string, static bool, exact int) {
+	t, status, method, bytes, path, d := e.Time, e.Status, e.Method, e.BytesSent, e.Path, e.Duration
 	m.Requests++
+	if m.NSamples < MaxSamples && e.SourceLine > 0 {
+		m.Samples[m.NSamples] = e.SourceLine
+		m.NSamples++
+	}
+	if kind != KindClient {
+		m.Clients.Add(e.ClientKey, exact)
+	}
 	m.Status[statusIndex(status)]++
 	if method == "" {
 		m.Malformed++

@@ -7,6 +7,7 @@
 // Usage:
 //
 //	headgate summarize [-format text|json] [-top N] [-anonymize] [file ...]
+//	headgate rules lint|test [dir|file ...]
 //	headgate synth -out DIR [-profile bank|health|FILE] [-mix FILE|none] [-seed N] [-start TIME] [-duration D] [-bytes SIZE]
 //	headgate version
 //
@@ -33,6 +34,7 @@ const usage = `Headgate reads web server access logs and reports on the traffic 
 
 Usage:
   headgate summarize [flags] [file ...]   summarize requests, status codes, clients, paths, user agents
+  headgate rules lint|test [dir ...]      check detection rules, or run their tests
   headgate synth -out DIR [flags]         write a synthetic, labeled access log for tests and demos
   headgate version                        print the version
 
@@ -51,6 +53,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "summarize":
 		return runSummarize(args[1:], stdin, stdout, stderr)
+	case "rules":
+		return runRules(args[1:], stdout, stderr)
 	case "synth":
 		return runSynth(args[1:], stdout, stderr)
 	case "version", "-version", "--version":

@@ -179,6 +179,9 @@ func TestMetrics(t *testing.T) {
 	check("path group requests", g.Requests, 2)
 	check("path group distinct paths", g.Paths.Count(), 2)
 	check("global requests", ws[0].Global().Requests, 5)
+	check("global distinct clients", ws[0].Global().Clients.Count(), 1)
+	check("client distinct clients (not counted)", m.Clients.Count(), 0)
+	check("samples", fmt.Sprint(m.Samples[:m.NSamples]), "[1 1 1 1 1]")
 
 	var empty Metrics
 	check("empty static ratio", empty.StaticRatio(), 0)
@@ -271,6 +274,32 @@ func TestWindowsAndLateness(t *testing.T) {
 	c.Add(e)
 	if w := c.Flush()[0]; !w.Start.Equal(time.Date(1969, 12, 31, 23, 59, 0, 0, time.UTC)) {
 		t.Errorf("pre-1970 window starts %v", w.Start)
+	}
+}
+
+func TestAdvance(t *testing.T) {
+	a := newAgg(t, Config{Window: time.Minute, Lateness: -1})
+	b := newAgg(t, Config{Window: time.Minute, Lateness: -1})
+	times := []time.Duration{0, 30 * time.Second, 70 * time.Second, 3 * time.Minute}
+	var na, nb int
+	for i, at := range times {
+		na += len(a.Add(ev(at, "192.0.2.10", "/")))
+		if i%2 == 0 {
+			nb += len(b.Add(ev(at, "192.0.2.10", "/")))
+		} else {
+			nb += len(b.Advance(t0.Add(at)))
+		}
+	}
+	if na != 3 || nb != 3 {
+		t.Errorf("closed %d and %d windows, want 3 each", na, nb)
+	}
+	if got := b.Advance(t0); got != nil || b.Stats().Late != 0 {
+		t.Error("advancing backwards closed windows or counted late events")
+	}
+	c := newAgg(t, Config{})
+	c.Advance(t0)
+	if ws := c.Flush(); len(ws) != 1 || ws[0].Global().Requests != 0 {
+		t.Errorf("flush after advance only: %d windows", len(ws))
 	}
 }
 

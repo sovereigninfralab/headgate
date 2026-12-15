@@ -46,6 +46,8 @@ For each key in each window:
 | Status classes | Requests by 1xx, 2xx, 3xx, 4xx, 5xx and other. |
 | Methods | Requests by GET, POST, HEAD, PUT, DELETE, PATCH, OPTIONS and OTHER. Malformed requests are counted separately. |
 | Bytes | Response body bytes. |
+| Distinct clients | Counted like distinct paths. Not counted for the `client` key itself. |
+| Sample lines | The source line numbers of the first five requests. |
 | Distinct paths, distinct path groups | Counted exactly up to 64 values, then estimated with a HyperLogLog sketch of 4,096 registers (4 KiB). Tests check that estimates stay within 5% at up to 200,000 values. The hash is fixed, so estimates are the same on every run. |
 | Static-asset ratio | Share of requests for files ending in `.css`, `.js`, `.mjs`, `.map`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.svg`, `.ico`, `.webp`, `.avif`, `.woff`, `.woff2`, `.ttf` or `.otf`. |
 | Mean time between requests | The span from the first to the last request, divided by the number of gaps. The order in which requests were read does not matter. |
@@ -62,7 +64,7 @@ Access logs record time to the second, so gaps between requests in the same seco
 | Path groups with a baseline | 10,000 | Further path groups get no baseline, and are counted. |
 | Path-group cache | 65,536 paths | The cache is cleared and refilled. |
 
-A test puts 5 million distinct clients into one window. The window keeps exactly 1,000,000 keys and reports the rest as overflow. On an Apple M3 this takes about 11 seconds and 880 MB of memory.
+A test puts 5 million distinct clients into one window. The window keeps exactly 1,000,000 keys and reports the rest as overflow. On an Apple M3 this took about 2.4 seconds and 920 MB of memory (measured December 15, 2026).
 
 ## Baselines
 
@@ -76,4 +78,6 @@ Each window carries the baseline as it stood *before* that window. A spike is th
 
 ## Performance
 
-On an Apple M3 with Go 1.27.5, aggregating 455,351 events from six hours of synthetic bank traffic (`BenchmarkAggregate`) takes about one second. That is about 430,000 events per second with all five keys, including the empty-window and baseline work. The output is the same on every run, and a test compares two runs over synthetic data.
+On an Apple M3 with Go 1.27.5, `BenchmarkAggregate` aggregates 455,351 events from six hours of synthetic bank traffic under all five keys, including the empty-window and baseline work. It measured about 0.32 seconds, or 1.4 million events per second (December 15, 2026). Timings depend on the machine and its load.
+
+The output is the same on every run, and a test compares two runs over synthetic data.

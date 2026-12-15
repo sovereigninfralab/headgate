@@ -1,0 +1,28 @@
+{
+  "schema": "headgate.rule/v1alpha1",
+  "id": "HG-EXAMPLE-002",
+  "version": 1,
+  "title": "Traffic far above its usual level",
+  "description": "An example of a rule with a baseline. It reports a window whose total request count is more than 2.5 times the moving average and more than 6 median absolute deviations above the median of the last 60 windows. It is evaluated only once 60 windows have been seen. It shows the format; the core rules will replace it.",
+  "pack": "example",
+  "severity": "low",
+  "subject": "global",
+  "min_requests": 100,
+  "conditions": [
+    {"metric": "requests", "baseline": {"ewma_multiple": 2.5, "mad_above_median": 6}}
+  ],
+  "cooldown": "15m",
+  "suggested_actions": [
+    "Compare the window with the path groups and clients that grew the most.",
+    "Check for a planned event, such as a campaign or a release, before treating it as an attack."
+  ],
+  "false_positives": [
+    "Marketing campaigns, payday, open enrollment and other planned peaks.",
+    "The first hours after a quiet period, such as a night, if the baseline window is short."
+  ],
+  "tests": [
+    {"name": "flood", "synth": {"profile": "bank", "seed": 5, "start": "2026-12-01T08:00:00Z", "duration": "2h",
+      "mix": {"attacks": [{"id": "F1", "kind": "l7_flood", "start": "90m", "duration": "5m"}]}}, "expect": "fire"},
+    {"name": "benign-bank", "synth": {"profile": "bank", "seed": 5, "start": "2026-12-01T08:00:00Z", "duration": "2h"}, "expect": "no_fire"}
+  ]
+}

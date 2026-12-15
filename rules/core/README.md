@@ -1,5 +1,5 @@
 # Core rules
 
-This directory will hold Headgate's core detection rules as data files, one rule per file. Each rule will carry its own test fixtures, known false-positive patterns and references.
+This directory will hold Headgate's core detection rules, one JSON file per rule, named after the rule ID. Each rule carries its own tests, known false-positive patterns and references. The format is described in [docs/rule-format.md](../../docs/rule-format.md), and [docs/rules.md](../../docs/rules.md) lists every rule.
 
-The rule file format and the engine that evaluates rules are not written yet. Until then this directory is empty apart from this file.
+The first core rules, HG-CORE-001 to HG-CORE-006, are not written yet. Until then, [`rules/example`](../example) shows the format.

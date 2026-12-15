@@ -15,7 +15,7 @@ Pre-release. The first command, `summarize`, is in place. Version 0.1.0 has not 
 
 The release process is in place: each version tag builds archives for Linux, macOS and Windows with checksums, a CycloneDX software bill of materials, build-provenance attestations and a Sigstore signature, as a draft release that a maintainer publishes.
 
-The event and findings formats that rules and outputs use are defined: see [Events and findings](docs/findings-schema.md). Events can be anonymized at the source with keyed tokens: see [Anonymization](docs/anonymization.md). Events are counted in time windows with baselines that rules will test: see [Windows, metrics and baselines](docs/aggregation.md). Other reference documentation will go in [`docs/`](docs/).
+The event and findings formats that rules and outputs use are defined: see [Events and findings](docs/findings-schema.md). Events can be anonymized at the source with keyed tokens: see [Anonymization](docs/anonymization.md). Events are counted in time windows with baselines that rules will test: see [Windows, metrics and baselines](docs/aggregation.md). Detections are rules written as JSON files and checked with `headgate rules lint` and `headgate rules test`: see [Rule format](docs/rule-format.md) and the [rule catalog](docs/rules.md). Other reference documentation will go in [`docs/`](docs/).
 
 Releases are recorded in [CHANGELOG.md](CHANGELOG.md).
 
