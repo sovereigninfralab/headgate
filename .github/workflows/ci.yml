@@ -96,6 +96,10 @@ jobs:
           cache: false
       - name: Fuzz the log parser briefly
         run: go test -run='^$' -fuzz='^FuzzParseCombined$' -fuzztime=30s ./internal/accesslog
+      - name: Fuzz the synth profile and mix loaders briefly
+        run: |
+          go test -run='^$' -fuzz='^FuzzLoadProfile$' -fuzztime=30s ./internal/synth
+          go test -run='^$' -fuzz='^FuzzLoadMix$' -fuzztime=30s ./internal/synth
 
   vulncheck:
     runs-on: ubuntu-24.04

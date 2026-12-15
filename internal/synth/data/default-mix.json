@@ -1,0 +1,11 @@
+{
+  "attacks": [
+    {"id": "A1", "kind": "scanner_probing", "start": "5%", "duration": "3%"},
+    {"id": "A2", "kind": "automation_ua", "start": "10%", "duration": "20%"},
+    {"id": "A3", "kind": "scraping", "start": "20%", "duration": "15%"},
+    {"id": "A4", "kind": "credential_stuffing_distributed", "start": "40%", "duration": "10%"},
+    {"id": "A5", "kind": "api_enumeration", "start": "55%", "duration": "8%"},
+    {"id": "A6", "kind": "slow_requests", "start": "65%", "duration": "5%"},
+    {"id": "A7", "kind": "l7_flood", "start": "80%", "duration": "3%"}
+  ]
+}
