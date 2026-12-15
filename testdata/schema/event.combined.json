@@ -1,0 +1,18 @@
+{
+  "time": "2026-11-20T13:47:00.25Z",
+  "client_ip": "192.0.2.66",
+  "client_key": "192.0.2.66",
+  "client_prefix": "192.0.2.0/24",
+  "method": "POST",
+  "host": "www.example.com",
+  "path": "/login",
+  "raw_query": "next=%2Faccount",
+  "protocol": "HTTP/1.1",
+  "status": 401,
+  "bytes_sent": 96,
+  "duration_ns": 42000000,
+  "user_agent": "python-requests/2.32.3",
+  "referrer": "https://www.example.com/",
+  "source_format": "combined",
+  "source_line": 612
+}

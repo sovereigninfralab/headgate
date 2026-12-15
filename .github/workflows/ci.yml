@@ -53,6 +53,11 @@ jobs:
           unpinned="$(grep -rnE '^\s*-?\s*uses:' .github/workflows | grep -vE 'uses: [^@ ]+@[0-9a-f]{40} # v[0-9]' || true)"
           if [ -n "$unpinned" ]; then echo "Pin these to a full commit SHA with a version comment:"; echo "$unpinned"; exit 1; fi
       - run: go vet ./...
+      - name: Validate the example events and findings against their JSON Schemas
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/santhosh-tekuri/jsonschema/cmd/jv@v0.7.0
+          "$RUNNER_TEMP/bin/jv" -f docs/schema/event.v1alpha1.json testdata/schema/event.*.json
+          "$RUNNER_TEMP/bin/jv" -f docs/schema/findings.v1alpha1.json testdata/schema/finding.*.json
 
   test:
     name: test (${{ matrix.os }})

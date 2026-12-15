@@ -13,6 +13,7 @@ All notable changes to this repository are recorded here. The format follows [Ke
 - Continuous integration on the two supported Go releases (formatting, `go vet`, tests with the race detector, parser fuzzing, `govulncheck`), with actions pinned to commit hashes and read-only permissions. Dependabot for actions and Go modules with a seven-day cooldown.
 
 - Release workflow (December 14, 2026): each `v*` tag builds reproducible archives for linux/amd64, linux/arm64, darwin/amd64, darwin/arm64 and windows/amd64. The release also gets a CycloneDX SBOM per platform, `SHA256SUMS`, build-provenance and SBOM attestations, and a keyless Sigstore signature of `SHA256SUMS`, and is created as a draft for a maintainer to publish. Pull requests that change the release process run a dry-run build. See `docs/verifying-releases.md`.
+- Event and findings schemas (December 14, 2026): Go types and JSON Schemas for the normalized request event (`headgate.event/v1alpha1`) and for findings (`headgate.findings/v1alpha1`), with deterministic finding IDs, example files checked in CI against the schemas, and `docs/findings-schema.md`.
 - OpenSSF Scorecard workflow (weekly and on pushes to `main`, results published) and README badge.
 
 ### Changed

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sovereigninfralab/headgate/blob/main/docs/schema/findings.v1alpha1.json",
+  "title": "Headgate finding, headgate.findings/v1alpha1",
+  "description": "One rule matching one subject in one time window. See docs/findings-schema.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "rule_id",
+    "rule_version",
+    "severity",
+    "title",
+    "window_start",
+    "window_end",
+    "subject",
+    "evidence",
+    "samples",
+    "suggested_actions",
+    "headgate_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "headgate.findings/v1alpha1"
+    },
+    "id": {
+      "description": "Deterministic ID: the first 16 bytes of SHA-256 over the schema version, rule ID, rule version, subject and window, in lower-case hex. See docs/findings-schema.md.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "rule_id": {
+      "description": "ID of the rule, such as HG-CORE-001.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+    },
+    "rule_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "severity": {
+      "enum": ["info", "low", "medium", "high"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "window_start": {
+      "description": "Start of the window, inclusive, in UTC.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "window_end": {
+      "description": "End of the window, exclusive, in UTC. Later than window_start.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": {
+          "enum": ["client", "prefix", "path_group", "global"]
+        },
+        "value": {
+          "description": "The client key, network, or path group. Empty for global.",
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": { "type": { "const": "global" } }
+      },
+      "then": {
+        "properties": { "value": { "const": "" } }
+      },
+      "else": {
+        "properties": { "value": { "minLength": 1 } }
+      }
+    },
+    "evidence": {
+      "description": "The metrics the rule tested: the value seen in the window and the threshold it was compared with.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_.]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["observed", "threshold"],
+        "properties": {
+          "observed": { "type": "number" },
+          "threshold": { "type": "number" }
+        }
+      }
+    },
+    "samples": {
+      "description": "Log lines that contributed to the finding, by line number only. Findings never carry log content.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "suggested_actions": {
+      "description": "What a person reviewing the finding might do next. Headgate itself blocks nothing.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "headgate_version": {
+      "description": "Version of Headgate that produced the finding.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
