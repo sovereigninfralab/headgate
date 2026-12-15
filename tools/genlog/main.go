@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Command genlog writes Headgate's synthetic sample access log to standard
 // output. See package internal/testlog.
 //

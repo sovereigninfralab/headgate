@@ -1,5 +1,7 @@
-# Tests on every pull request and push to main, on the two supported Go
-# releases, plus a check for known vulnerabilities in the code Headgate calls.
+# Checks on every pull request and push to main: repository rules, build and
+# tests on Linux, macOS and Windows, a short fuzz run of the log parser, and a
+# check for known vulnerabilities in the code Headgate calls. CodeQL runs
+# through the repository's code scanning default setup, not in this file.
 name: CI
 
 on:
@@ -17,32 +19,76 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GOTOOLCHAIN: local # use the Go release installed by setup-go; never download another
+
 jobs:
-  test:
-    name: test (Go ${{ matrix.go }})
+  checks:
+    name: repository checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        go: [oldstable, stable]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: ${{ matrix.go }}
+          go-version-file: go.mod
           cache: false # no dependencies to cache; avoids sharing a cache between runs
       - name: Check formatting
         run: |
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then echo "Run gofmt -w on:"; echo "$unformatted"; exit 1; fi
-      - name: Check there are no third-party dependencies
+      - name: Check there are no dependencies outside the standard library
         run: |
-          if [ -e go.sum ] || grep -q '^require' go.mod; then echo "go.mod has dependencies; v0.x is standard library only"; exit 1; fi
+          modules="$(go list -m all)"
+          echo "$modules"
+          if [ "$(echo "$modules" | wc -l)" -ne 1 ]; then echo "go list -m all must print only the module itself"; exit 1; fi
+      - name: Check every Go file starts with an SPDX license line
+        run: |
+          missing="$(for f in $(git ls-files '*.go'); do head -n 1 "$f" | grep -qx '// SPDX-License-Identifier: Apache-2.0' || echo "$f"; done)"
+          if [ -n "$missing" ]; then echo "Add '// SPDX-License-Identifier: Apache-2.0' as the first line of:"; echo "$missing"; exit 1; fi
+      - name: Check every action is pinned to a full commit SHA
+        run: |
+          unpinned="$(grep -rnE '^\s*-?\s*uses:' .github/workflows | grep -vE 'uses: [^@ ]+@[0-9a-f]{40} # v[0-9]' || true)"
+          if [ -n "$unpinned" ]; then echo "Pin these to a full commit SHA with a version comment:"; echo "$unpinned"; exit 1; fi
       - run: go vet ./...
-      - run: go test -race -count=1 ./...
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go build ./...
+      - name: Test with the race detector
+        if: runner.os != 'Windows'
+        run: go test -race -count=1 ./...
+      - name: Test # the race detector needs cgo and a C compiler on Windows
+        if: runner.os == 'Windows'
+        run: go test -count=1 ./...
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
       - name: Fuzz the log parser briefly
         run: go test -run='^$' -fuzz=FuzzParse -fuzztime=30s ./internal/accesslog
 
@@ -55,6 +101,6 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: stable
+          go-version-file: go.mod
           cache: false
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
