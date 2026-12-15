@@ -9,7 +9,7 @@ Both have versioned JSON forms, described by JSON Schema (draft 2020-12) files i
 
 | Form | Version | Schema | Examples |
 |---|---|---|---|
-| Event | `headgate.event/v1alpha1` | [`event.v1alpha1.json`](schema/event.v1alpha1.json) | [`event.combined.json`](../testdata/schema/event.combined.json), [`event.anonymized.json`](../testdata/schema/event.anonymized.json) |
+| Event | `headgate.event/v1alpha1` | [`event.v1alpha1.json`](schema/event.v1alpha1.json) | [`event.combined.json`](../testdata/schema/event.combined.json), [`event.anonymized.json`](../testdata/schema/event.anonymized.json), [`event.hashed-prefix.json`](../testdata/schema/event.hashed-prefix.json) |
 | Finding | `headgate.findings/v1alpha1` | [`findings.v1alpha1.json`](schema/findings.v1alpha1.json) | [`finding.client.json`](../testdata/schema/finding.client.json), [`finding.global.json`](../testdata/schema/finding.global.json) |
 
 Both versions end in `alpha1`: fields may still change before Headgate 1.0. A change that removes a field or changes its meaning gets a new version.
@@ -23,11 +23,12 @@ CI checks every example against its schema. Tests check that the Go types produc
 | `time` | string, date-time in UTC | When the request was received |
 | `client_ip` | string, IP address | The client's address. **Absent when anonymized.** |
 | `client_key` | string | The client's address as text, or an anonymized token. Headgate tells clients apart by this field. |
-| `client_prefix` | string, CIDR | The client's network, such as `192.0.2.0/24` |
+| `client_prefix` | string, CIDR | The client's network, such as `192.0.2.0/24`. When anonymized, at most /24 or /48, or absent. |
+| `client_prefix_key` | string | A token for the client's network, when anonymization hashes prefixes. Never set together with `client_prefix`. See [Anonymization](anonymization.md). |
 | `method`, `protocol` | string | From the request line; absent when the request line was malformed |
 | `host` | string | Host header or virtual host, when logged |
 | `path` | string | Request path without the query string |
-| `raw_query` | string | Query string as logged; removed when anonymized |
+| `raw_query` | string | Query string as logged. When anonymized, only the parameters on the keep list remain. |
 | `status` | integer | Response status code |
 | `bytes_sent` | integer | Response body bytes |
 | `duration_ns` | integer | Request time in nanoseconds, when the log records it |

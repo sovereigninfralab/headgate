@@ -54,6 +54,21 @@ func examples() map[string]Event {
 			SourceFormat:    FormatCombined,
 			SourceLine:      1,
 		},
+		// Anonymized with the prefix mode "hash". The tokens are examples.
+		"event.hashed-prefix.json": {
+			Time:            time.Date(2026, 12, 1, 8, 14, 3, 0, time.UTC),
+			ClientKey:       "h1:86cfaec8635532e2d75eaf8c50d6f4f7",
+			ClientPrefixKey: "h1:0f3a9c41d27b5e6880c1b2a3d4e5f607",
+			Method:          "POST",
+			Path:            "/login",
+			Protocol:        "HTTP/1.1",
+			Status:          401,
+			BytesSent:       1024,
+			UserAgent:       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+			Referrer:        "https://bank.example.com/login",
+			SourceFormat:    FormatCombined,
+			SourceLine:      2,
+		},
 	}
 }
 
@@ -127,6 +142,7 @@ func TestValidateRejects(t *testing.T) {
 		"no format":       func(e *Event) { e.SourceFormat = "" },
 		"bad format":      func(e *Event) { e.SourceFormat = "Combined Log" },
 		"line zero":       func(e *Event) { e.SourceLine = 0 },
+		"prefix and key":  func(e *Event) { e.ClientPrefixKey = "h1:00" },
 	}
 	for name, change := range tests {
 		e := examples()["event.combined.json"]

@@ -100,6 +100,8 @@ jobs:
         run: |
           go test -run='^$' -fuzz='^FuzzLoadProfile$' -fuzztime=30s ./internal/synth
           go test -run='^$' -fuzz='^FuzzLoadMix$' -fuzztime=30s ./internal/synth
+      - name: Fuzz the anonymizer's address scrubber briefly
+        run: go test -run='^$' -fuzz='^FuzzScrub$' -fuzztime=30s ./internal/anonymize
 
   vulncheck:
     runs-on: ubuntu-24.04
