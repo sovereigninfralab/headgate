@@ -115,8 +115,9 @@ func (a *Anonymizer) NameToken(name string) string {
 	return a.token("name", []byte(strings.ToLower(name)))
 }
 
-// clientPrefix returns the default network of addr: /24 or /48.
-func clientPrefix(addr netip.Addr) netip.Prefix {
+// ClientPrefix returns the default network of addr: /24 for IPv4 (including
+// IPv4-mapped IPv6) and /48 for IPv6.
+func ClientPrefix(addr netip.Addr) netip.Prefix {
 	addr = addr.Unmap().WithZone("")
 	bits := IPv6Bits
 	if addr.Is4() {
@@ -147,7 +148,7 @@ func (a *Anonymizer) Event(e event.Event) event.Event {
 		addr = addr.Unmap().WithZone("")
 		e.ClientKey = a.Token(addr)
 		if !e.ClientPrefix.IsValid() {
-			e.ClientPrefix = clientPrefix(addr)
+			e.ClientPrefix = ClientPrefix(addr)
 		}
 	case strings.HasPrefix(e.ClientKey, TokenPrefix):
 		// Already anonymized.

@@ -142,6 +142,7 @@ func TestParseValid(t *testing.T) {
 				t.Errorf("Time = %v, want %v", got.Time, tc.want.Time)
 			}
 			got.Time, tc.want.Time = time.Time{}, time.Time{}
+			got.Combined = false // checked in TestCombinedFlag
 			if got != tc.want {
 				t.Errorf("Parse(%q)\n got %+v\nwant %+v", tc.line, got, tc.want)
 			}

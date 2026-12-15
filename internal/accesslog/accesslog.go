@@ -40,6 +40,7 @@ type Entry struct {
 	Bytes     int64     // response body bytes; 0 when logged as "-"
 	Referer   string    // Referer header; empty when logged as "-" or absent
 	UserAgent string    // User-Agent header; empty when logged as "-" or absent
+	Combined  bool      // the line has the referer and user-agent fields of the Combined Log Format
 }
 
 // Malformed reports whether the request line could not be split into a
@@ -173,6 +174,7 @@ func Parse(line string) (Entry, error) {
 	if strings.TrimSpace(s) == "" {
 		return e, nil
 	}
+	e.Combined = true
 	if e.Referer, s, ok = quoted(s); !ok {
 		return e, fail(ReasonBadReferer, "malformed \"referer\" field")
 	}
