@@ -1,0 +1,28 @@
+{
+  "schema": "headgate.rule/v1alpha1",
+  "id": "HG-EXAMPLE-001",
+  "version": 1,
+  "title": "Request burst from one client",
+  "description": "An example of a rule with a fixed threshold. It reports a client that sends more than 300 requests in one 60-second window, which is 5 requests per second on average. It shows the format; the core rules will replace it.",
+  "pack": "example",
+  "severity": "low",
+  "subject": "client",
+  "conditions": [
+    {"metric": "requests", "op": ">", "value": 300}
+  ],
+  "cooldown": "10m",
+  "suggested_actions": [
+    "Look at the paths and user agent of the client's requests in the sample lines.",
+    "Check whether the client is a known partner, monitor or internal system before acting."
+  ],
+  "false_positives": [
+    "Office or carrier NAT, where many people share one address.",
+    "Uptime monitors, load tests and partner integrations that poll often."
+  ],
+  "tests": [
+    {"name": "burst", "log": "fixtures/burst.log", "expect": "fire", "subject": "192.0.2.66"},
+    {"name": "ordinary-clients", "log": "fixtures/burst.log", "expect": "no_fire", "subject": "198.51.100.7"},
+    {"name": "ordinary-log", "log": "fixtures/ordinary.log", "expect": "no_fire"},
+    {"name": "benign-bank-hour", "synth": {"profile": "bank", "seed": 3, "start": "2026-12-01T08:00:00Z", "duration": "1h"}, "expect": "no_fire"}
+  ]
+}
