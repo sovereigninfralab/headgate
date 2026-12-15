@@ -12,6 +12,9 @@ All notable changes to this repository are recorded here. The format follows [Ke
 - Tests, including expected-output files, a fuzz test for the parser, and gzip and standard-input cases.
 - Continuous integration on the two supported Go releases (formatting, `go vet`, tests with the race detector, parser fuzzing, `govulncheck`), with actions pinned to commit hashes and read-only permissions. Dependabot for actions and Go modules with a seven-day cooldown.
 
+- Release workflow (December 14, 2026): each `v*` tag builds reproducible archives for linux/amd64, linux/arm64, darwin/amd64, darwin/arm64 and windows/amd64. The release also gets a CycloneDX SBOM per platform, `SHA256SUMS`, build-provenance and SBOM attestations, and a keyless Sigstore signature of `SHA256SUMS`, and is created as a draft for a maintainer to publish. Pull requests that change the release process run a dry-run build. See `docs/verifying-releases.md`.
+- OpenSSF Scorecard workflow (weekly and on pushes to `main`, results published) and README badge.
+
 ### Changed
 
 - Build and CI setup (December 14, 2026): Go 1.27.5 pinned by the `go` line in `go.mod`; CI now builds and tests on Linux, macOS and Windows and checks that there are no module dependencies, that every Go file has an SPDX license line, and that every action is pinned to a commit hash; `.gitattributes` keeps LF line endings so expected-output tests pass on Windows; `rules/core/` and `docs/` directories added.

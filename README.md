@@ -1,5 +1,7 @@
 # Headgate
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sovereigninfralab/headgate/badge)](https://scorecard.dev/viewer/?uri=github.com/sovereigninfralab/headgate)
+
 Headgate is an open-source command-line tool for traffic analytics and bot detection on the internet-facing services of financial-services and healthcare organizations. It reads the access logs that web servers and load balancers already write. It reports who is sending traffic, to what, how fast, and with what result.
 
 A headgate is the gate at the head of a canal that controls what enters it. This tool looks at the same point for a website or API: the traffic coming in.
@@ -9,8 +11,9 @@ A headgate is the gate at the head of a canal that controls what enters it. This
 Pre-release. The first command, `summarize`, is in place. Version 0.1.0 has not been tagged yet; it is planned to add:
 
 - a versioned findings format, and rules kept as data files in [`rules/core/`](rules/core/) that one engine evaluates over time windows;
-- `flag`: report the clients, networks and paths that match a rule, with the evidence for each finding;
-- release builds for Linux, macOS and Windows with checksums, a software bill of materials (CycloneDX) and signed build provenance.
+- `flag`: report the clients, networks and paths that match a rule, with the evidence for each finding.
+
+The release process is in place: each version tag builds archives for Linux, macOS and Windows with checksums, a CycloneDX software bill of materials, build-provenance attestations and a Sigstore signature, as a draft release that a maintainer publishes.
 
 Reference documentation will go in [`docs/`](docs/).
 
@@ -22,7 +25,11 @@ Access logs in the Common Log Format or the Combined Log Format: Apache httpd's 
 
 ## Install
 
-Headgate is a single program with no dependencies outside the Go standard library. With Go 1.27.5 or later:
+Headgate is a single program with no dependencies outside the Go standard library.
+
+From a release: download the archive for your system from the [releases page](https://github.com/sovereigninfralab/headgate/releases), check it as described in [Verifying a Headgate release](docs/verifying-releases.md), and unpack it. No release has been published yet.
+
+With Go 1.27.5 or later:
 
 ```sh
 go install github.com/sovereigninfralab/headgate/cmd/headgate@latest
