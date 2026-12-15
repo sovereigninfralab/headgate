@@ -22,7 +22,7 @@ Access logs in the Common Log Format or the Combined Log Format: Apache httpd's 
 
 ## Install
 
-Headgate is a single program with no dependencies outside the Go standard library. With Go 1.27 or later:
+Headgate is a single program with no dependencies outside the Go standard library. With Go 1.27.5 or later:
 
 ```sh
 go install github.com/sovereigninfralab/headgate/cmd/headgate@latest
@@ -80,7 +80,7 @@ go test -race ./...
 go test ./cmd/headgate -update   # rewrite expected outputs after an intended change
 ```
 
-Headgate builds with the latest stable Go release, set by the `go` and `toolchain` lines in `go.mod`. Every Go file starts with an SPDX license line (`// SPDX-License-Identifier: Apache-2.0`).
+Headgate builds with the latest stable Go release, set by the `go` line in `go.mod`. Every Go file starts with an SPDX license line (`// SPDX-License-Identifier: Apache-2.0`).
 
 Continuous integration runs on Linux, macOS and Windows. It checks formatting, `go vet`, that `go list -m all` lists only Headgate itself, the SPDX lines, and that every action is pinned to a full commit hash. It builds, runs the tests (with the race detector on Linux and macOS), fuzzes the log parser for 30 seconds, and runs `govulncheck`. CodeQL scans the Go code through GitHub's code scanning. Workflows run with read-only permissions. Dependabot proposes updates after a seven-day waiting period.
 
