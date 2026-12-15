@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sovereigninfralab/headgate/internal/accesslog"
 )
 
 var update = flag.Bool("update", false, "rewrite the expected-output files in testdata/")
@@ -126,16 +128,47 @@ func TestStdinAndGzip(t *testing.T) {
 }
 
 func TestLongLine(t *testing.T) {
-	long := strings.Repeat("x", maxLine+10)
+	long := strings.Repeat("x", accesslog.DefaultMaxLineLength+10)
 	ok := `192.0.2.10 - - [20/Nov/2026:14:03:05 +0000] "GET / HTTP/1.1" 200 1 "-" "-"`
-	out, _, code := headgate(t, long+"\n"+ok+"\n", "summarize", "-format", "json")
-	if code != 0 {
-		t.Fatalf("exit %d", code)
+	for _, tc := range []struct {
+		args          []string
+		requests, bad float64
+	}{
+		{[]string{"summarize", "-format", "json"}, 1, 1},
+		{[]string{"summarize", "-format", "json", "-max-line", "40"}, 0, 2},
+	} {
+		out, _, code := headgate(t, long+"\n"+ok+"\n", tc.args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d", tc.args, code)
+		}
+		var m map[string]any
+		json.Unmarshal([]byte(out), &m)
+		reasons, _ := m["unparsed_by_reason"].(map[string]any)
+		if m["requests"].(float64) != tc.requests || m["unparsed_lines"].(float64) != tc.bad || reasons["too_long"] != tc.bad {
+			t.Errorf("%v: requests %v, unparsed %v %v; want %v, %v too_long", tc.args, m["requests"], m["unparsed_lines"], reasons, tc.requests, tc.bad)
+		}
 	}
-	var m map[string]any
-	json.Unmarshal([]byte(out), &m)
-	if m["requests"].(float64) != 1 || m["unparsed_lines"].(float64) != 1 {
-		t.Errorf("requests %v, unparsed %v; want 1, 1", m["requests"], m["unparsed_lines"])
+}
+
+// Gzip is detected by content, not by file name, and corrupt gzip stops the run.
+func TestGzipDetection(t *testing.T) {
+	ok := "192.0.2.10 - - [20/Nov/2026:14:03:05 +0000] \"GET / HTTP/1.1\" 200 1 \"-\" \"-\"\n"
+	var gz bytes.Buffer
+	zw := gzip.NewWriter(&gz)
+	zw.Write([]byte(strings.Repeat(ok, 3)))
+	zw.Close()
+
+	out, _, code := headgate(t, gz.String(), "summarize", "-format", "json")
+	var r struct{ Requests int }
+	json.Unmarshal([]byte(out), &r)
+	if code != 0 || r.Requests != 3 {
+		t.Errorf("gzip on stdin: exit %d, requests %d; want 0, 3", code, r.Requests)
+	}
+
+	corrupt := gz.Bytes()[:gz.Len()-12]
+	_, errOut, code := headgate(t, string(corrupt), "summarize")
+	if code != 1 || !strings.Contains(errOut, "(stdin)") {
+		t.Errorf("truncated gzip: exit %d, stderr %q; want exit 1 naming the input", code, errOut)
 	}
 }
 
@@ -149,6 +182,7 @@ func TestErrors(t *testing.T) {
 		{[]string{"nope"}, 2, `unknown command "nope"`},
 		{[]string{"summarize", "-format", "xml"}, 2, "-format must be text or json"},
 		{[]string{"summarize", "-top", "0"}, 2, "-top must be at least 1"},
+		{[]string{"summarize", "-max-line", "0"}, 2, "-max-line must be at least 1"},
 		{[]string{"summarize", "/does/not/exist.log"}, 1, "/does/not/exist.log"}, // the OS error text differs on Windows
 		{[]string{"summarize", "-bogus"}, 2, "flag provided but not defined"},
 	}

@@ -4,6 +4,7 @@ Inputs:                   ../../testdata/combined-sample.log
 Lines read:               1,270
 Requests:                 1,268
 Unparsed lines:           2 (not in the counts below)
+  by reason:              bad_timestamp 1, missing_fields 1
                             ../../testdata/combined-sample.log line 501: unterminated [timestamp]
                             ../../testdata/combined-sample.log line 1001: missing ident field
 First request:            2026-11-20 13:00:00 UTC

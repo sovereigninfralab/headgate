@@ -38,6 +38,7 @@ type Summarizer struct {
 	lines     int
 	requests  int
 	unparsed  int
+	reasons   map[string]int
 	examples  []LineRef
 	first     time.Time
 	last      time.Time
@@ -59,6 +60,7 @@ func New(opts Options) *Summarizer {
 	}
 	return &Summarizer{
 		opts:    opts,
+		reasons: map[string]int{},
 		classes: map[string]int{},
 		status:  map[string]int{},
 		methods: map[string]int{},
@@ -79,20 +81,32 @@ func (s *Summarizer) AddLine(input string, lineNo int, line string) {
 	if errors.Is(err, accesslog.ErrEmpty) {
 		return
 	}
-	if err != nil {
-		s.AddUnparsed(input, lineNo, err.Error())
+	var pe *accesslog.ParseError
+	if errors.As(err, &pe) {
+		s.AddUnparsed(input, lineNo, string(pe.Reason), pe.Detail)
 		return
 	}
+	if err != nil {
+		s.AddUnparsed(input, lineNo, "other", err.Error())
+		return
+	}
+	s.AddEntry(e)
+}
+
+// AddEntry counts one parsed line.
+func (s *Summarizer) AddEntry(e accesslog.Entry) {
 	s.lines++
 	s.Add(e)
 }
 
-// AddUnparsed counts a line that could not be read or parsed.
-func (s *Summarizer) AddUnparsed(input string, lineNo int, reason string) {
+// AddUnparsed counts a line that could not be read or parsed. reason is a
+// short code such as "bad_timestamp" (see accesslog.Reason); msg says more.
+func (s *Summarizer) AddUnparsed(input string, lineNo int, reason, msg string) {
 	s.lines++
 	s.unparsed++
+	s.reasons[reason]++
 	if len(s.examples) < MaxExamples {
-		s.examples = append(s.examples, LineRef{Input: input, Line: lineNo, Error: reason})
+		s.examples = append(s.examples, LineRef{Input: input, Line: lineNo, Reason: reason, Error: msg})
 	}
 }
 
@@ -141,9 +155,10 @@ func statusClass(code int) string {
 
 // LineRef points to a line that could not be parsed.
 type LineRef struct {
-	Input string `json:"input"`
-	Line  int    `json:"line"`
-	Error string `json:"error"`
+	Input  string `json:"input"`
+	Line   int    `json:"line"`
+	Error  string `json:"error"`
+	Reason string `json:"reason"`
 }
 
 // Item is one entry of a top list.
@@ -168,6 +183,7 @@ type Report struct {
 	Requests         int            `json:"requests"`
 	UnparsedLines    int            `json:"unparsed_lines"`
 	UnparsedExamples []LineRef      `json:"unparsed_examples"`
+	UnparsedReasons  map[string]int `json:"unparsed_by_reason"`
 	FirstRequest     *time.Time     `json:"first_request"`
 	LastRequest      *time.Time     `json:"last_request"`
 	BytesSent        int64          `json:"bytes_sent"`
@@ -192,6 +208,7 @@ func (s *Summarizer) Report() Report {
 		Requests:         s.requests,
 		UnparsedLines:    s.unparsed,
 		UnparsedExamples: append([]LineRef{}, s.examples...),
+		UnparsedReasons:  map[string]int{},
 		BytesSent:        s.bytes,
 		Malformed:        s.malformed,
 		Anonymized:       s.opts.Anonymize,
@@ -201,6 +218,9 @@ func (s *Summarizer) Report() Report {
 		TopClients:       s.top(s.clients),
 		TopPaths:         s.top(s.paths),
 		TopUserAgents:    s.top(s.agents),
+	}
+	for k, v := range s.reasons {
+		r.UnparsedReasons[k] = v
 	}
 	for k, v := range s.classes {
 		r.StatusClasses[k] = v

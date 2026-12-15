@@ -1,0 +1,2 @@
+go test fuzz v1
+string("198.51.100.7 - alice [10/Oct/2000:13:55:36 -0700] \"HEAD / HTTP/1.0\" 304 -")

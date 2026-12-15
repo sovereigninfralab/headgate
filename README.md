@@ -21,7 +21,9 @@ Releases are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## What it reads
 
-Access logs in the Common Log Format or the Combined Log Format: Apache httpd's `common` and `combined` formats, and NGINX's default `combined` format. Extra fields after the user agent, as in many custom NGINX formats, are ignored. Files ending in `.gz` are decompressed. Lines that cannot be read are counted and listed by line number, not silently dropped.
+Access logs in the Common Log Format or the Combined Log Format: Apache httpd's `common` and `combined` formats, and NGINX's default `combined` format. Extra fields after the user agent, as in many custom NGINX formats, are ignored. IPv6 clients, `-` for empty fields, a missing referrer or user agent, and both Apache (`\"`) and NGINX (`\x22`) quote escaping are handled.
+
+Input is read as a stream, so large logs do not need to fit in memory. Gzip-compressed input is detected by its first bytes, whatever the file name, on standard input too; concatenated gzip files are read in turn. Lines longer than 64 KiB (change with `-max-line`) are skipped. Lines that cannot be parsed are counted by reason (`missing_fields`, `bad_timestamp`, `bad_request_line`, `bad_status`, `bad_bytes`, `bad_referer`, `bad_user_agent`, `too_long`) and the first few are listed by line number, so nothing is dropped silently. Corrupt gzip data stops the run with an error.
 
 ## Install
 
@@ -54,6 +56,7 @@ zcat access.log.*.gz | headgate summarize -anonymize -top 20
 | `-format text` or `-format json` | Plain-text report (default) or JSON. |
 | `-top N` | Entries in each top list (default 10). |
 | `-anonymize` | Shorten client addresses to their network: IPv4 /24, IPv6 /48. Host names become `(redacted)`. |
+| `-max-line BYTES` | Longest line parsed, without the line ending (default 65536). Longer lines are counted as `too_long`. |
 
 The report gives the number of requests and unreadable lines, the time range, the busiest minute and the average rate, data sent, request lines that are not valid HTTP (often scanners, or TLS sent to a plain-HTTP port), status classes, and the top status codes, methods, clients, paths and user agents.
 

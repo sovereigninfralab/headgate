@@ -11,6 +11,9 @@
 // The referer and user-agent fields are optional (Common Log Format). Anything
 // after the user-agent field, such as extra fields added to a custom NGINX
 // log_format, is ignored.
+//
+// Parse handles one line. Reader reads a whole log as a stream, decompresses
+// gzip input, and skips lines that are too long.
 package accesslog
 
 import (
@@ -24,7 +27,8 @@ import (
 // TimeLayout is the layout of the bracketed timestamp field.
 const TimeLayout = "02/Jan/2006:15:04:05 -0700"
 
-// Entry is one parsed access log line.
+// Entry is one parsed access log line. Its strings may share memory with the
+// line it was parsed from.
 type Entry struct {
 	Client    string    // remote host (%h, $remote_addr): an IP address, or a host name if lookups are on
 	Time      time.Time // time the request was received
@@ -54,10 +58,53 @@ func (e Entry) Path() string {
 	return t
 }
 
+// Reason says why a line could not be parsed. Reasons are short snake_case
+// codes, stable across releases, so reports can count lines by reason.
+type Reason string
+
+// The reasons a line is rejected, in field order.
+const (
+	ReasonMissingFields  Reason = "missing_fields"   // the line ends before the timestamp
+	ReasonBadTimestamp   Reason = "bad_timestamp"    // [timestamp] missing, unterminated or invalid
+	ReasonBadRequestLine Reason = "bad_request_line" // "request" field missing or unterminated
+	ReasonBadStatus      Reason = "bad_status"       // status missing or not a 3-digit code from 100
+	ReasonBadBytes       Reason = "bad_bytes"        // bytes missing, or not "-" or a whole number
+	ReasonBadReferer     Reason = "bad_referer"      // "referer" field present but malformed
+	ReasonBadUserAgent   Reason = "bad_user_agent"   // "user-agent" field present but malformed
+	ReasonTooLong        Reason = "too_long"         // longer than the reader's maximum; set by Reader
+)
+
+// ParseError describes a line that could not be parsed.
+type ParseError struct {
+	Line   int64  // 1-based line number; 0 when the error comes from Parse
+	Reason Reason // why the line was rejected
+	Detail string // a short human-readable message
+}
+
+func (e *ParseError) Error() string {
+	if e.Line > 0 {
+		return fmt.Sprintf("line %d: %s", e.Line, e.Detail)
+	}
+	return e.Detail
+}
+
 // ErrEmpty is returned for an empty or blank line.
 var ErrEmpty = errors.New("empty line")
 
-// Parse parses one log line. It does not keep a reference to line.
+// maxDetail caps how much of a log field is copied into an error message.
+const maxDetail = 40
+
+func fail(r Reason, detail string) error { return &ParseError{Reason: r, Detail: detail} }
+
+func failValue(r Reason, what, value string) error {
+	if len(value) > maxDetail {
+		value = value[:maxDetail] + "..."
+	}
+	return &ParseError{Reason: r, Detail: fmt.Sprintf("%s %q", what, value)}
+}
+
+// Parse parses one log line. It returns ErrEmpty for a blank line and a
+// *ParseError for any other line it cannot parse.
 func Parse(line string) (Entry, error) {
 	var e Entry
 	s := strings.TrimRight(line, "\r\n")
@@ -67,31 +114,35 @@ func Parse(line string) (Entry, error) {
 
 	var ok bool
 	if e.Client, s, ok = word(s); !ok {
-		return e, errors.New("missing client address")
+		return e, fail(ReasonMissingFields, "missing client address")
 	}
 	if _, s, ok = word(s); !ok { // ident (%l), almost always "-"
-		return e, errors.New("missing ident field")
+		return e, fail(ReasonMissingFields, "missing ident field")
 	}
 	if _, s, ok = word(s); !ok { // authenticated user (%u); not kept
-		return e, errors.New("missing user field")
+		return e, fail(ReasonMissingFields, "missing user field")
 	}
 
+	s = strings.TrimLeft(s, " ")
+	if s == "" {
+		return e, fail(ReasonMissingFields, "missing [timestamp]")
+	}
 	if !strings.HasPrefix(s, "[") {
-		return e, errors.New("missing [timestamp]")
+		return e, fail(ReasonBadTimestamp, "missing [timestamp]")
 	}
 	end := strings.IndexByte(s, ']')
 	if end < 0 {
-		return e, errors.New("unterminated [timestamp]")
+		return e, fail(ReasonBadTimestamp, "unterminated [timestamp]")
 	}
 	t, err := time.Parse(TimeLayout, s[1:end])
 	if err != nil {
-		return e, fmt.Errorf("bad timestamp %q", s[1:end])
+		return e, failValue(ReasonBadTimestamp, "bad timestamp", s[1:end])
 	}
 	e.Time = t
 	s = strings.TrimLeft(s[end+1:], " ")
 
 	if e.Request, s, ok = quoted(s); !ok {
-		return e, errors.New("missing or unterminated \"request\" field")
+		return e, fail(ReasonBadRequestLine, "missing or unterminated \"request\" field")
 	}
 	if parts := strings.Fields(e.Request); len(parts) == 3 && isToken(parts[0]) && strings.HasPrefix(parts[2], "HTTP/") {
 		e.Method, e.Target, e.Protocol = parts[0], parts[1], parts[2]
@@ -99,21 +150,22 @@ func Parse(line string) (Entry, error) {
 
 	var f string
 	if f, s, ok = word(s); !ok {
-		return e, errors.New("missing status")
+		return e, fail(ReasonBadStatus, "missing status")
 	}
-	if len(f) != 3 {
-		return e, fmt.Errorf("bad status %q", f)
+	if len(f) != 3 || !digits(f) || f[0] == '0' {
+		return e, failValue(ReasonBadStatus, "bad status", f)
 	}
-	if e.Status, err = strconv.Atoi(f); err != nil || e.Status < 100 {
-		return e, fmt.Errorf("bad status %q", f)
-	}
+	e.Status, _ = strconv.Atoi(f)
 
 	if f, s, ok = word(s); !ok {
-		return e, errors.New("missing bytes")
+		return e, fail(ReasonBadBytes, "missing bytes")
 	}
 	if f != "-" {
-		if e.Bytes, err = strconv.ParseInt(f, 10, 64); err != nil || e.Bytes < 0 {
-			return e, fmt.Errorf("bad bytes %q", f)
+		if !digits(f) {
+			return e, failValue(ReasonBadBytes, "bad bytes", f)
+		}
+		if e.Bytes, err = strconv.ParseInt(f, 10, 64); err != nil {
+			return e, failValue(ReasonBadBytes, "bad bytes", f)
 		}
 	}
 
@@ -122,11 +174,11 @@ func Parse(line string) (Entry, error) {
 		return e, nil
 	}
 	if e.Referer, s, ok = quoted(s); !ok {
-		return e, errors.New("unterminated \"referer\" field")
+		return e, fail(ReasonBadReferer, "malformed \"referer\" field")
 	}
 	if strings.TrimSpace(s) != "" {
 		if e.UserAgent, _, ok = quoted(s); !ok {
-			return e, errors.New("unterminated \"user-agent\" field")
+			return e, fail(ReasonBadUserAgent, "malformed \"user-agent\" field")
 		}
 	}
 	if e.Referer == "-" {
@@ -153,11 +205,22 @@ func word(s string) (field, rest string, ok bool) {
 
 // quoted returns the content of the next double-quoted field and the rest of
 // s. Inside the quotes, Apache escapes " and \ with a backslash; NGINX writes
-// them as \x22 and \x5C. Both are decoded; other escapes are kept as written.
+// them as \x22 and \x5C. Both are decoded; other escapes, such as NGINX's
+// \xHH for control and non-ASCII bytes, are kept as written so that reports
+// never print raw control characters.
 func quoted(s string) (field, rest string, ok bool) {
 	s = strings.TrimLeft(s, " ")
 	if !strings.HasPrefix(s, `"`) {
 		return "", "", false
+	}
+	// Fast path: no backslash before the closing quote, so no copy is needed.
+	for i := 1; i < len(s); i++ {
+		if s[i] == '"' {
+			return s[1:i], s[i+1:], true
+		}
+		if s[i] == '\\' {
+			break
+		}
 	}
 	var b strings.Builder
 	for i := 1; i < len(s); i++ {
@@ -180,6 +243,19 @@ func quoted(s string) (field, rest string, ok bool) {
 		}
 	}
 	return "", "", false
+}
+
+// digits reports whether s is a non-empty run of ASCII digits.
+func digits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // isToken reports whether s looks like an HTTP method: upper-case letters,

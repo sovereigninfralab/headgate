@@ -35,8 +35,11 @@ func TestReport(t *testing.T) {
 	if r.Lines != 6 || r.Requests != 5 || r.UnparsedLines != 1 {
 		t.Fatalf("lines/requests/unparsed = %d/%d/%d, want 6/5/1", r.Lines, r.Requests, r.UnparsedLines)
 	}
-	if len(r.UnparsedExamples) != 1 || r.UnparsedExamples[0].Line != 6 {
-		t.Errorf("UnparsedExamples = %+v, want line 6", r.UnparsedExamples)
+	if len(r.UnparsedExamples) != 1 || r.UnparsedExamples[0].Line != 6 || r.UnparsedExamples[0].Reason != "bad_timestamp" {
+		t.Errorf("UnparsedExamples = %+v, want line 6, bad_timestamp", r.UnparsedExamples)
+	}
+	if len(r.UnparsedReasons) != 1 || r.UnparsedReasons["bad_timestamp"] != 1 {
+		t.Errorf("UnparsedReasons = %v, want bad_timestamp 1", r.UnparsedReasons)
 	}
 	if r.BytesSent != 250 || r.Malformed != 1 {
 		t.Errorf("BytesSent, Malformed = %d, %d; want 250, 1", r.BytesSent, r.Malformed)

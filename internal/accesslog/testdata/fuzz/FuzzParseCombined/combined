@@ -1,0 +1,2 @@
+go test fuzz v1
+string("192.0.2.10 - - [20/Nov/2026:14:03:05 -0500] \"GET /login?next=%2Fa HTTP/1.1\" 200 512 \"https://example.com/\" \"Mozilla/5.0\"")
